@@ -1,0 +1,128 @@
+<!DOCTYPE html><html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Polskie Pociągi – Warszawa–Terespol</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      text-align: center;
+      margin: 0;
+    }
+    canvas {
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      margin-top: 10px;
+      touch-action: none;
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      margin: 15px;
+    }
+    button {
+      font-size: 20px;
+      padding: 15px 25px;
+      border-radius: 10px;
+      border: none;
+      background: #38bdf8;
+      color: black;
+    }
+  </style>
+</head>
+<body>
+  <h2>🚆 Warszawa – Terespol</h2>
+  <p>Linia kolejowa E20</p><canvas id="game" width="360" height="520"></canvas>
+
+  <div class="controls">
+    <button id="left">⬅️</button>
+    <button id="horn">🔊 Rp1</button>
+    <button id="right">➡️</button>
+  </div><audio id="hornSound" src="https://actions.google.com/sounds/v1/transportation/train_horn.ogg"></audio> <audio id="moveSound" src="https://actions.google.com/sounds/v1/transportation/train_passing.ogg" loop></audio>
+
+  <script>
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const hornSound = document.getElementById("hornSound");
+    const moveSound = document.getElementById("moveSound");
+
+    let train = {
+      x: 160,
+      y: 430,
+      speed: 4,
+      model: "EP09"
+    };
+
+    const stations = ["Warszawa", "Mińsk Maz.", "Siedlce", "Łuków", "Biała Podl.", "Terespol"];
+    let stationIndex = 0;
+    let distance = 0;
+
+    let obstacle = {
+      x: Math.random() * 320,
+      y: -40
+    };
+
+    document.getElementById("left").ontouchstart = () => train.x -= 30;
+    document.getElementById("right").ontouchstart = () => train.x += 30;
+    document.getElementById("horn").ontouchstart = () => hornSound.play();
+
+    function drawTrain() {
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(train.x, train.y, 40, 40);
+      ctx.fillStyle = "white";
+      ctx.fillText(train.model, train.x - 5, train.y - 5);
+    }
+
+    function drawObstacle() {
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(obstacle.x, obstacle.y, 30, 30);
+    }
+
+    function update() {
+      obstacle.y += 3;
+      distance += 0.05;
+
+      if (distance > 20 && stationIndex < stations.length - 1) {
+        stationIndex++;
+        distance = 0;
+      }
+
+      if (obstacle.y > 520) {
+        obstacle.y = -40;
+        obstacle.x = Math.random() * 320;
+      }
+
+      if (
+        train.x < obstacle.x + 30 &&
+        train.x + 40 > obstacle.x &&
+        train.y < obstacle.y + 30 &&
+        train.y + 40 > obstacle.y
+      ) {
+        alert("💥 Wykolejenie! Dotarłeś do: " + stations[stationIndex]);
+        obstacle.y = -40;
+        stationIndex = 0;
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawTrain();
+      drawObstacle();
+      ctx.fillStyle = "white";
+      ctx.fillText("Stacja: " + stations[stationIndex], 10, 20);
+    }
+
+    function loop() {
+      update();
+      draw();
+      moveSound.play();
+      requestAnimationFrame(loop);
+    }
+
+    loop();
+  </script></body>
+</html>
